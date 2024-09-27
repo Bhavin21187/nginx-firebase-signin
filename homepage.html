@@ -68,31 +68,46 @@
         };
     </script>
     <style>
+        /* Set the background image using a URL */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background-color: #f4f4f4;
+            background: url('https://img.freepik.com/premium-photo/simple-elegant-background_1267718-38583.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 20px;
+            min-height: 100vh;
         }
         h1 {
-            color: #333;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
         }
         #user {
             margin: 20px 0;
             font-size: 20px;
-            color: #555;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
         }
         form {
             margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
         }
         input[type="text"] {
             padding: 10px;
             width: 200px;
             margin-right: 10px;
+            border: none;
+            border-radius: 4px;
+            outline: none;
         }
         button {
             padding: 10px 20px;
@@ -101,17 +116,22 @@
             border: none;
             border-radius: 4px;
             cursor: pointer;
+            transition: background-color 0.3s;
         }
         button:hover {
             background-color: #357ae8;
         }
         #details {
             margin-top: 20px;
-            background-color: #fff;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
             padding: 10px;
             border-radius: 5px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             width: 300px;
+        }
+        #details p {
+            margin: 5px 0;
         }
     </style>
 </head>
@@ -128,4 +148,3 @@
     </div>
 </body>
 </html>
-
