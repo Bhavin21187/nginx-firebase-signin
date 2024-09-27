@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>User Dashboard</title>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
         import { getAuth } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
 
-        // Your web app's Firebase configuration
         const firebaseConfig = {
             apiKey: "AIzaSyA2r9ZOyUunTJPWDKglK62D97X2FzEbmZI",
             authDomain: "fir-002-38c64.firebaseapp.com",
@@ -21,41 +21,29 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        window.onload = async () => {
+        window.onload = () => {
             const user = auth.currentUser;
-
-            if (user) {
-                // Get user data from Firestore
-                const userDoc = await getDoc(doc(db, "users", user.uid));
-                const userData = userDoc.data();
-                document.getElementById('userInfo').innerHTML = `
-                    <h2>Welcome, ${userData.name}</h2>
-                    <p>Email: ${userData.email}</p>
-                    <img src="${userData.profile_picture}" alt="Profile Picture" style="width: 100px; border-radius: 50%;">
-                `;
+            if (!user) {
+                window.location.href = "index.html";
             } else {
-                window.location.href = 'index.html'; // Redirect to login if not authenticated
+                document.getElementById('welcome').innerText = `Welcome, ${user.displayName}`;
             }
-        };
 
-        const addDetails = async () => {
-            const title = document.getElementById('title').value;
-            const description = document.getElementById('description').value;
-
-            const user = auth.currentUser;
-            if (user) {
-                await setDoc(doc(db, "details", user.uid), {
-                    title: title,
-                    description: description,
-                    timestamp: new Date()
-                });
-                alert("Details added successfully!");
-                document.getElementById('title').value = '';
-                document.getElementById('description').value = '';
-            }
+            document.getElementById('submitBtn').onclick = async () => {
+                const detail = document.getElementById('detailInput').value;
+                if (detail) {
+                    await setDoc(doc(db, "userDetails", user.uid), {
+                        detail: detail,
+                        timestamp: new Date()
+                    });
+                    alert("Detail added successfully!");
+                    document.getElementById('detailInput').value = '';
+                }
+            };
         };
     </script>
     <style>
@@ -64,30 +52,32 @@
             margin: 0;
             padding: 0;
             height: 100vh;
-            background: url('https://images.pexels.com/photos/733857/pexels-photo-733857.jpeg') no-repeat center center fixed;
+            background: url('images/background.jpg') no-repeat center center fixed;
             background-size: cover;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            text-align: center;
+            align-items: center;
         }
 
-        #userInfo {
+        .dashboard-container {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 300px;
+        }
+
+        h1 {
             margin-bottom: 20px;
             color: #333;
         }
 
-        h2 {
-            color: #333;
-        }
-
-        input, textarea {
-            width: 300px;
+        input {
             padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 10px;
         }
 
         button {
@@ -103,14 +93,21 @@
         button:hover {
             background-color: #357ae8;
         }
+
+        #welcome {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
     </style>
 </head>
 <body>
-    <div id="userInfo"></div>
-    <h2>Add New Details</h2>
-    <input type="text" id="title" placeholder="Enter Title" required />
-    <textarea id="description" placeholder="Enter Description" rows="4" required></textarea>
-    <button onclick="addDetails()">Add Details</button>
-    <button onclick="window.location.href='index.html'">Logout</button>
+    <div class="dashboard-container">
+        <h1>User Dashboard</h1>
+        <div id="welcome"></div>
+        <input type="text" id="detailInput" placeholder="Enter new detail" />
+        <button id="submitBtn">Add Detail</button>
+    </div>
 </body>
 </html>
+
