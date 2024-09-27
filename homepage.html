@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Dashboard</title>
+    <title>Homepage</title>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-        import { getAuth } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA2r9ZOyUunTJPWDKglK62D97X2FzEbmZI",
@@ -21,27 +20,49 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        window.onload = () => {
-            const user = auth.currentUser;
-            if (!user) {
-                window.location.href = "index.html";
+        // Check if the user is logged in
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                document.getElementById('user').innerHTML = `Hello, ${user.displayName}`;
+                await loadDetails(user.uid);
             } else {
-                document.getElementById('welcome').innerText = `Welcome, ${user.displayName}`;
+                window.location.href = "index.html"; // Redirect to login page if not logged in
             }
+        });
 
-            document.getElementById('submitBtn').onclick = async () => {
-                const detail = document.getElementById('detailInput').value;
-                if (detail) {
-                    await setDoc(doc(db, "userDetails", user.uid), {
-                        detail: detail,
-                        timestamp: new Date()
-                    });
-                    alert("Detail added successfully!");
-                    document.getElementById('detailInput').value = '';
+        // Load details from Firestore
+        async function loadDetails(userId) {
+            const detailsDiv = document.getElementById('details');
+            const querySnapshot = await getDocs(collection(db, "users", userId, "details"));
+            detailsDiv.innerHTML = ''; // Clear existing details
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                detailsDiv.innerHTML += `<p>${data.detail}</p>`;
+            });
+        }
+
+        // Add detail to Firestore
+        async function addDetail(userId) {
+            const detailInput = document.getElementById('detailInput');
+            const detail = detailInput.value;
+            if (detail) {
+                await setDoc(doc(db, "users", userId, "details", `${Date.now()}`), {
+                    detail: detail
+                });
+                detailInput.value = ''; // Clear input
+                loadDetails(userId); // Refresh the displayed details
+            }
+        }
+
+        window.onload = () => {
+            document.getElementById('addDetailForm').onsubmit = (e) => {
+                e.preventDefault();
+                const user = auth.currentUser;
+                if (user) {
+                    addDetail(user.uid);
                 }
             };
         };
@@ -51,62 +72,59 @@
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            height: 100vh;
-            background: url('images/background.jpg') no-repeat center center fixed;
-            background-size: cover;
+            background-color: #f4f4f4;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
+            padding: 20px;
         }
-
-        .dashboard-container {
-            background-color: rgba(255, 255, 255, 0.8);
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            width: 300px;
-        }
-
         h1 {
-            margin-bottom: 20px;
             color: #333;
         }
-
-        input {
-            padding: 10px;
-            font-size: 16px;
-            width: 100%;
-            margin-bottom: 10px;
+        #user {
+            margin: 20px 0;
+            font-size: 20px;
+            color: #555;
         }
-
+        form {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 200px;
+            margin-right: 10px;
+        }
         button {
             padding: 10px 20px;
-            font-size: 16px;
             background-color: #4285F4;
             color: white;
             border: none;
             border-radius: 4px;
             cursor: pointer;
         }
-
         button:hover {
             background-color: #357ae8;
         }
-
-        #welcome {
-            margin-bottom: 20px;
-            font-size: 18px;
-            color: #333;
+        #details {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            width: 300px;
         }
     </style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <h1>User Dashboard</h1>
-        <div id="welcome"></div>
-        <input type="text" id="detailInput" placeholder="Enter new detail" />
-        <button id="submitBtn">Add Detail</button>
+    <h1>Homepage</h1>
+    <div id="user"></div>
+    <form id="addDetailForm">
+        <input type="text" id="detailInput" placeholder="Enter detail" required>
+        <button type="submit">Add Detail</button>
+    </form>
+    <div id="details">
+        <h2>Your Details:</h2>
+        <!-- Details will be populated here -->
     </div>
 </body>
 </html>
