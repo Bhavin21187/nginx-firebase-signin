@@ -4,7 +4,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                // Use credentials with ID for GitHub access
                 git credentialsId: 'f309dccf-69df-4616-9727-b1d0654fdd58', url: 'https://github.com/Bhavin21187/nginx-firebase-signin.git', branch: 'main'
             }
         }
@@ -21,12 +20,13 @@ pipeline {
         stage('Run Docker Container') {
             steps {
                 script {
-                    // Check if the container already exists and stop/remove it
-                    def existingContainer = sh(script: "docker ps -q -f name=nginx-firebase-signin", returnStdout: true).trim()
+                    // Check if the container already exists
+                    def existingContainer = sh(script: "docker ps -aq -f name=nginx-firebase-signin", returnStdout: true).trim()
                     
                     if (existingContainer) {
-                        sh "docker stop nginx-firebase-signin"
-                        sh "docker rm nginx-firebase-signin"
+                        // Stop and remove the existing container
+                        sh "docker stop nginx-firebase-signin || true"  // Avoid failure if already stopped
+                        sh "docker rm nginx-firebase-signin || true"    // Avoid failure if not found
                     }
 
                     // Run the new container on port 8000
