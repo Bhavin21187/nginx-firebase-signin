@@ -35,7 +35,7 @@
                 signInWithPopup(auth, provider)
                     .then(async (result) => {
                         const user = result.user;
-                        document.getElementById('user').innerHTML = 'Hello, ${user.displayName}';
+                        document.getElementById('user').innerHTML = `Hello, ${user.displayName}`;
 
                         // Store user info in Firestore
                         await setDoc(doc(db, "users", user.uid), {
@@ -44,7 +44,11 @@
                             profile_picture: user.photoURL,
                             last_login: new Date()
                         });
+
                         console.log("User info stored in Firestore");
+
+                        // Redirect to homepage after successful login
+                        window.location.href = "homepage.html"; // Change to your actual homepage URL if necessary
                     })
                     .catch((error) => {
                         console.error(error);
