@@ -35,7 +35,7 @@
                 signInWithPopup(auth, provider)
                     .then(async (result) => {
                         const user = result.user;
-                        document.getElementById('user').innerHTML = Hello, ${user.displayName};
+                        document.getElementById('user').innerHTML = 'Hello, ${user.displayName}';
 
                         // Store user info in Firestore
                         await setDoc(doc(db, "users", user.uid), {
