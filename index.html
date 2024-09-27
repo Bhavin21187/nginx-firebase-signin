@@ -1,66 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In with Google</title>
-    <script type="module">
-        // Import the functions you need from the SDKs you need
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Sign In with Google</title>
+	<script type="module">
+    	// Import the functions you need from the SDKs you need
+    	import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    	import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+    	import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    	import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
 
-        // Your web app's Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyA2r9ZOyUunTJPWDKglK62D97X2FzEbmZI",
-            authDomain: "fir-002-38c64.firebaseapp.com",
-            projectId: "fir-002-38c64",
-            storageBucket: "fir-002-38c64.appspot.com",
-            messagingSenderId: "737029388315",
-            appId: "1:737029388315:web:4878f2c1d10f1fe05020be",
-            measurementId: "G-K1Q9Z3JENV"
-        };
+    	// Your web app's Firebase configuration
+    	const firebaseConfig = {
+        	apiKey: "AIzaSyA2r9ZOyUunTJPWDKglK62D97X2FzEbmZI",
+        	authDomain: "fir-002-38c64.firebaseapp.com",
+        	projectId: "fir-002-38c64",
+        	storageBucket: "fir-002-38c64.appspot.com",
+        	messagingSenderId: "737029388315",
+        	appId: "1:737029388315:web:4878f2c1d10f1fe05020be",
+        	measurementId: "G-K1Q9Z3JENV"
+    	};
 
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+    	// Initialize Firebase
+    	const app = initializeApp(firebaseConfig);
+    	const analytics = getAnalytics(app);
+    	const auth = getAuth(app);
+    	const db = getFirestore(app);
 
-        // Sign-in function
-        window.onload = () => {
-            document.getElementById('loginBtn').onclick = () => {
-                const provider = new GoogleAuthProvider();
-                signInWithPopup(auth, provider)
-                    .then(async (result) => {
-                        const user = result.user;
-                        document.getElementById('user').innerHTML = `Hello, ${user.displayName}`;
+    	// Sign-in function
+    	window.onload = () => {
+        	document.getElementById('loginBtn').onclick = () => {
+            	const provider = new GoogleAuthProvider();
+            	signInWithPopup(auth, provider)
+                	.then(async (result) => {
+                    	const user = result.user;
+                    	document.getElementById('user').innerHTML = `Hello, ${user.displayName}`;
 
-                        // Store user info in Firestore
-                        await setDoc(doc(db, "users", user.uid), {
-                            name: user.displayName,
-                            email: user.email,
-                            profile_picture: user.photoURL,
-                            last_login: new Date()
-                        });
-                        console.log("User info stored in Firestore");
-                    })
-                    .catch((error) => {
-                        console.error(error);
-                    });
-            };
-        };
-    </script>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        button { padding: 10px 20px; }
-    </style>
+                    	// Store user info in Firestore
+                    	await setDoc(doc(db, "users", user.uid), {
+                        	name: user.displayName,
+                        	email: user.email,
+                        	profile_picture: user.photoURL,
+                        	last_login: new Date()
+                    	});
+                    	console.log("User info stored in Firestore");
+                	})
+                	.catch((error) => {
+                    	console.error(error);
+                	});
+        	};
+    	};
+	</script>
+	<style>
+    	/* Set the background image and make it cover the entire page */
+    	body {
+        	font-family: Arial, sans-serif;
+        	margin: 0;
+        	padding: 0;
+        	height: 100vh;
+        	background: url('https://www.freepik.com/free-vector/abstract-geometric-wireframe-background_13295527.htm#query=login%20background&position=26&from_view=keyword&track=ais_hybrid&uuid=324097ef-9f3b-4d7f-a468-ba56c2fda122') no-repeat center center fixed;
+        	background-size: cover;
+        	display: flex;
+        	justify-content: center;
+        	align-items: center;
+    	}
+
+    	/* Center the login section */
+    	.login-container {
+        	background-color: rgba(255, 255, 255, 0.8); /* Add transparency to the background */
+        	padding: 40px;
+        	border-radius: 8px;
+        	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        	text-align: center;
+        	width: 300px;
+    	}
+
+    	h1 {
+        	font-size: 24px;
+        	margin-bottom: 20px;
+        	color: #333;
+    	}
+
+    	button {
+        	padding: 10px 20px;
+        	font-size: 16px;
+        	background-color: #4285F4;
+        	color: white;
+        	border: none;
+        	border-radius: 4px;
+        	cursor: pointer;
+        	margin-top: 10px;
+    	}
+
+    	button:hover {
+        	background-color: #357ae8;
+    	}
+
+    	#user {
+        	margin-top: 20px;
+        	font-size: 18px;
+        	color: #333;
+    	}
+	</style>
 </head>
 <body>
-    <h1>Sign In a Page</h1>
-    <button id="loginBtn">Login with Google</button>
-    <div id="user"></div>
+	<div class="login-container">
+    	<h1>Sign In Page</h1>
+    	<button id="loginBtn">Login with Google</button>
+    	<div id="user"></div>
+	</div>
 </body>
 </html>
+
 
