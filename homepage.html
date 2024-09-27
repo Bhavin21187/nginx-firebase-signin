@@ -3,24 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homepage</title>
+    <title>Dashboard</title>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2r9ZOyUunTJPWDKglK62D97X2FzEbmZI",
+            authDomain: "fir-002-38c64.firebaseapp.com",
+            projectId: "fir-002-38c64",
+            storageBucket: "fir-002-38c64.appspot.com",
+            messagingSenderId: "737029388315",
+            appId: "1:737029388315:web:4878f2c1d10f1fe05020be",
+            measurementId: "G-K1Q9Z3JENV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.onload = async () => {
+            const user = auth.currentUser;
+
+            if (user) {
+                // Get user data from Firestore
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                const userData = userDoc.data();
+                document.getElementById('userInfo').innerHTML = `
+                    <h2>Welcome, ${userData.name}</h2>
+                    <p>Email: ${userData.email}</p>
+                    <img src="${userData.profile_picture}" alt="Profile Picture" style="width: 100px; border-radius: 50%;">
+                `;
+            } else {
+                window.location.href = 'index.html'; // Redirect to login if not authenticated
+            }
+        };
+
+        const addDetails = async () => {
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+
+            const user = auth.currentUser;
+            if (user) {
+                await setDoc(doc(db, "details", user.uid), {
+                    title: title,
+                    description: description,
+                    timestamp: new Date()
+                });
+                alert("Details added successfully!");
+                document.getElementById('title').value = '';
+                document.getElementById('description').value = '';
+            }
+        };
+    </script>
     <style>
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             height: 100vh;
-            background-color: #f0f0f0;
+            background: url('https://images.pexels.com/photos/733857/pexels-photo-733857.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
-        h1 {
+
+        #userInfo {
+            margin-bottom: 20px;
             color: #333;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        input, textarea {
+            width: 300px;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #357ae8;
         }
     </style>
 </head>
 <body>
-    <h1>Welcome to the Homepage!</h1>
+    <div id="userInfo"></div>
+    <h2>Add New Details</h2>
+    <input type="text" id="title" placeholder="Enter Title" required />
+    <textarea id="description" placeholder="Enter Description" rows="4" required></textarea>
+    <button onclick="addDetails()">Add Details</button>
+    <button onclick="window.location.href='index.html'">Logout</button>
 </body>
 </html>
