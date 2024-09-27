@@ -29,8 +29,8 @@ pipeline {
                         sh "docker rm nginx-firebase-signin"
                     }
 
-                    // Run the new container
-                    docker.image("nginx-firebase-signin:${env.BUILD_ID}").run('-d -p 80:80 --name nginx-firebase-signin')
+                    // Run the new container on port 8000
+                    sh "docker run -d -p 8000:80 --name nginx-firebase-signin nginx-firebase-signin:${env.BUILD_ID}"
                 }
             }
         }
